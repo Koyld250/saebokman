@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>새복많</title>
+<meta name="description" content="김주훈이 보낸 새해 인사">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1d2b5c">
+<meta property="og:title" content="새복많">
+<meta property="og:description" content="김주훈이 보낸 새해 인사">
+<!-- 올릴 때 og.png 앞에 실제 주소를 붙인다 (메신저는 전체 주소만 읽는 경우가 많다) -->
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="산 위로 해가 뜨는 풍경">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2b5c'/%3E%3Ccircle cx='16' cy='21' r='9' fill='%23fff3cf'/%3E%3Cpath d='M0 24l9-5 8 5 7-4 8 4v8H0z' fill='%237b3f58'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Brush+Script&display=swap">
+<style>
+:root {
+  --navy: #1d2b5c;
+  --violet: #5a4a80;
+  --rose: #9c5468;
+  --orange: #f08a4b;
+  --dawn: #ffd98a;
+  --sun: #fff3cf;
+  --gold: #ffe3a3;
+  --white: #fff;
+  --night: #0f1738;
+  --ridge-far: #a8586a;
+  --ridge-mid: #7b3f58;
+  --ridge-near: #33244f;
+  --out: cubic-bezier(.16, 1, .3, 1);
+  --rise: 4.6s;
+  --n: 2;
+  --cap: 27svh;
+}
+* { box-sizing: border-box; margin: 0; }
+html { overflow: hidden; background: var(--ridge-near); -webkit-text-size-adjust: 100%; }
+body { background: var(--ridge-near); font-family: "Gowun Dodum", sans-serif; word-break: keep-all; }
+.scene {
+  color: var(--white);
+  font-family: "Gowun Dodum", sans-serif;
+  word-break: keep-all;
+  background: linear-gradient(var(--navy) 0, var(--violet) 47%, var(--rose) 63%, var(--orange) 75%, var(--dawn) 86%);
+  -webkit-tap-highlight-color: transparent;
+}
+::selection { background: var(--gold); color: var(--navy); }
+
+/* 하늘과 산 */
+.night { position: absolute; inset: 0; opacity: 0; background: linear-gradient(var(--night), var(--navy) 58%, #3a3468 84%); }
+.stars { position: absolute; inset: 0 0 45%; width: 100%; height: 55%; }
+.stars circle { fill: var(--sun); }
+.land { position: absolute; left: 0; bottom: 0; width: 100%; height: 45svh; overflow: visible; }
+.dark { opacity: 0; stroke-width: 2; }
+@media (max-height: 480px) { .glow { opacity: .3; } .seat { transform: translateY(95px); } }
+
+
+/* 회상 장면: 버튼을 누르면 끝까지 저절로 재생된다 */
+.stage { position: fixed; inset: 0; overflow: hidden; background: #0a0a0a; }
+.scene { position: absolute; z-index: 1; inset: 0; overflow: hidden; transform-origin: 60% 50%; }
+.space { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; visibility: hidden; }
+.second {
+  --t: clamp(1.25rem, min(6.2vw, 4.6svh), 2.25rem);
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1.5rem 8svh;
+  text-align: center;
+  color: var(--navy);
+  background: linear-gradient(#c3d8f2, #e9eef8);
+  outline: 0;
+  visibility: hidden;
+}
+.second h2 { font-size: calc(var(--t) * 1.5); font-weight: 700; line-height: 1.4; }
+.second p { margin-top: clamp(.375rem, 1.4svh, .875rem); font-size: var(--t); line-height: 1.6; }
+.second .from { margin-top: clamp(.5rem, 2svh, 1.25rem); font-size: clamp(.875rem, min(4.1vw, 3.4svh), 1.25rem); }
+.flash { position: absolute; z-index: 3; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.more {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  margin-top: clamp(1rem, 3.4svh, 2.25rem);
+  padding: 13px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--navy);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .3s 1.15s;
+}
+.more svg { display: block; width: 30px; height: 30px; }
+.ready .more { opacity: 1; visibility: visible; }
+.ready.moved .more { opacity: 0; visibility: hidden; transition: none; }
+.more:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+
+/* 글자가 끝나면 큰 흰색 원이 줄어들어 그대로 버튼이 된다 */
+@property --r { syntax: "<length>"; inherits: false; initial-value: 28px; }
+@property --a { syntax: "<number>"; inherits: false; initial-value: 1; }
+.spot {
+  --r: 28px;
+  --a: 1;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, var(--a)) calc(var(--r) - 3px), #fff calc(var(--r) - 2px), #fff calc(var(--r) - .5px), transparent calc(var(--r) + .5px));
+}
+.ready .spot { opacity: 1; animation: focus-in 1.5s cubic-bezier(.6, 0, .2, 1) both; }
+.ready.moved .spot { opacity: 0; animation: none; transition: opacity .4s; }
+@keyframes focus-in {
+  from { --r: 75vmax; --a: 0; opacity: 0; }
+  25% { opacity: 1; }
+  60% { --a: .16; }
+  82% { --r: 23px; --a: 1; }
+  to { --r: 28px; --a: 1; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .ready .spot { animation: none; } }
+
+/* 글자 */
+.message {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 66svh;
+  padding: max(5svh, env(safe-area-inset-top)) 1.5rem 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.name {
+  max-width: 100%;
+  color: var(--gold);
+  font: 400 1rem/1.05 "Nanum Brush Script", "Gowun Dodum", cursive;
+  font-size: clamp(2.25rem, calc((100vw - 3rem) / var(--n) * 1.5), min(11.5rem, var(--cap)));
+  overflow-wrap: anywhere;
+}
+.line {
+  margin-top: clamp(.5rem, 2.4svh, 1.5rem);
+  font-size: clamp(1.25rem, min(6.6vw, 4.6svh), 2.25rem);
+  line-height: 1.6;
+}
+.sub {
+  margin-top: clamp(.5rem, 2svh, 1.25rem);
+  font-size: clamp(.875rem, min(4.1vw, 3.4svh), 1.25rem);
+  line-height: 1.6;
+}
+.row { display: block; }
+@media (max-height: 480px) {
+  .message { height: 61svh; padding-top: max(1.5svh, env(safe-area-inset-top)); }
+  .more { width: 44px; height: 44px; padding: 9px; margin-top: .25rem; }
+  .more svg { width: 26px; height: 26px; }
+  .spot { --r: 22px; }
+  .name { font-size: clamp(2.25rem, calc((100vw - 3rem) / var(--n) * 1.5), 19svh); }
+  .sub .row { display: inline; }
+}
+.word { display: inline-block; white-space: pre; }
+.ch { position: relative; display: inline-block; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.jamo { position: absolute; left: 50%; top: 50%; line-height: 1; opacity: 0; pointer-events: none; }
+
+/* 재생: .play가 붙었을 때만 움직이고, 없으면 완성된 화면이 그대로 보인다 */
+.play .night, .play .dark { animation: fade var(--rise) 2.7s cubic-bezier(.45, 0, .3, 1) both; }
+.play .sun { animation: sunrise var(--rise) 2.7s cubic-bezier(.22, .8, .3, 1) both; }
+.wait .night, .wait .dark { opacity: 1; }
+.wait .sun { transform: translateY(330px); }
+.wait .ch, .wait .sub { opacity: 0; }
+@keyframes fade { from { opacity: 1; } to { opacity: 0; } }
+@keyframes sunrise { from { transform: translateY(330px); } to { transform: none; } }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+<div class="scene" id="scene">
+<div class="night" aria-hidden="true">
+  <svg class="stars"><defs><pattern id="sky" width="400" height="460" patternUnits="userSpaceOnUse">
+    <circle cx="38" cy="52" r="1.3"/><circle cx="92" cy="128" r=".8"/><circle cx="141" cy="34" r="1"/><circle cx="187" cy="96" r=".7"/><circle cx="231" cy="41" r="1.5"/><circle cx="279" cy="118" r=".9"/><circle cx="322" cy="62" r="1.1"/><circle cx="367" cy="149" r=".8"/><circle cx="24" cy="211" r=".9"/><circle cx="76" cy="286" r="1.1"/><circle cx="158" cy="203" r=".7"/><circle cx="253" cy="236" r="1"/><circle cx="341" cy="257" r="1.2"/><circle cx="301" cy="331" r=".7"/><circle cx="119" cy="362" r=".8"/><circle cx="383" cy="24" r=".7"/>
+    </pattern></defs><rect width="100%" height="100%" fill="url(#sky)"/>
+  </svg>
+</div>
+
+<svg class="land" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <radialGradient id="glow"><stop offset="0" stop-color="#fff3cf" stop-opacity=".8"/><stop offset=".25" stop-color="#ffe6ae" stop-opacity=".5"/><stop offset=".5" stop-color="#ffd98a" stop-opacity=".22"/><stop offset=".75" stop-color="#ffd98a" stop-opacity=".06"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="far" gradientUnits="userSpaceOnUse" x1="0" y1="330" x2="0" y2="620"><stop stop-color="#a8586a"/><stop offset="1" stop-color="#eba277"/></linearGradient>
+    <linearGradient id="mid" gradientUnits="userSpaceOnUse" x1="0" y1="450" x2="0" y2="700"><stop stop-color="#7b3f58"/><stop offset="1" stop-color="#b26670"/></linearGradient>
+    <linearGradient id="near" gradientUnits="userSpaceOnUse" x1="0" y1="570" x2="0" y2="700"><stop stop-color="#43294f"/><stop offset="1" stop-color="#33244f"/></linearGradient>
+    <path id="r1" d="M-20 720L-20 512.2L-10 499.3L0 491.8L10 472.5L20 481.1L30 507.2L40 515.4L50 504.3L60 497.6L70 480.1L80 464.9L90 468.0L100 495.0L110 514.1L120 529.8L130 546.8L140 538.7L150 519.6L160 518.4L170 515.8L180 503.6L190 521.8L200 534.2L210 517.1L220 498.0L230 488.9L240 467.6L250 447.3L260 444.0L270 439.4L280 430.5L290 437.0L300 440.0L310 427.4L320 427.8L330 440.6L340 433.7L350 419.7L360 430.7L370 427.2L380 422.0L390 435.6L400 451.1L410 449.6L420 452.1L430 452.3L440 438.8L450 431.9L460 441.8L470 444.1L480 441.6L490 468.7L500 484.2L510 473.6L520 470.5L530 491.3L540 499.1L550 516.0L560 546.7L570 556.2L580 548.2L590 545.0L600 529.3L610 514.6L620 528.2L630 549.4L640 551.2L650 550.7L660 549.6L670 522.9L680 490.4L690 488.3L700 513.8L710 531.0L720 559.1L730 576.8L740 564.7L750 552.7L760 549.0L770 533.0L780 535.1L790 560.7L800 567.5L810 551.6L820 539.5L830 519.1L840 483.3L850 463.4L860 458.2L870 452.3L880 440.4L890 442.4L900 441.5L910 433.6L920 445.8L930 458.7L940 458.3L950 480.0L960 505.2L970 502.5L980 498.4L990 507.6L1000 506.0L1010 501.9L1020 511.8L1030 510.7L1040 503.9L1050 503.3L1060 503.2L1070 488.5L1080 484.9L1090 493.8L1100 487.4L1110 480.7L1120 495.6L1130 503.6L1140 501.0L1150 517.8L1160 537.7L1170 537.8L1180 537.8L1190 535.7L1200 511.8L1210 502.8L1220 512.6L1230 515.7L1240 510.0L1250 514.5L1260 505.6L1270 469.0L1280 437.4L1290 429.4L1300 417.2L1310 426.7L1320 453.8L1330 460.0L1340 446.8L1350 439.5L1360 423.5L1370 400.3L1380 413.8L1390 436.1L1400 440.4L1410 449.2L1420 458.1L1430 443.1L1440 421.3L1450 420.7L1460 434.5L1470 443.2L1480 460.5L1490 469.1L1500 449.0L1510 435.0L1520 446.3L1530 447.6L1540 456.3L1550 497.2L1560 520.6L1570 520.8L1580 526.3L1590 527.8L1600 514.5L1610 515.0L1620 526.3L1620 720Z"/>
+    <path id="r2" d="M-20 720L-20 571.8L-10 576.1L0 578.5L10 572.6L20 574.2L30 569.4L40 542.3L50 515.5L60 504.7L70 509.0L80 516.8L90 537.4L100 545.2L110 535.3L120 528.5L130 517.5L140 505.5L150 517.9L160 545.3L170 557.7L180 563.0L190 570.1L200 560.4L210 541.4L220 537.8L230 540.8L240 546.5L250 558.1L260 567.0L270 563.4L280 560.6L290 568.6L300 569.9L310 569.9L320 594.6L330 614.0L340 613.4L350 615.0L360 616.1L370 604.6L380 600.4L390 607.2L400 603.8L410 602.4L420 605.4L430 596.7L440 577.1L450 571.5L460 570.4L470 558.4L480 558.6L490 572.5L500 571.4L510 566.1L520 574.4L530 578.0L540 574.4L550 579.5L560 576.7L570 557.6L580 553.1L590 554.7L600 546.1L610 541.2L620 547.1L630 538.3L640 514.5L650 501.8L660 502.0L670 496.8L680 514.2L690 544.0L700 557.9L710 567.1L720 577.8L730 571.4L740 564.1L750 584.8L760 605.1L770 614.8L780 629.3L790 637.1L800 621.8L810 605.6L820 599.5L830 599.4L840 603.3L850 618.5L860 620.7L870 603.7L880 592.0L890 590.4L900 578.4L910 583.1L920 609.9L930 621.3L940 623.4L950 628.2L960 618.4L970 599.2L980 595.3L990 594.3L1000 594.5L1010 600.6L1020 604.4L1030 586.8L1040 565.9L1050 557.5L1060 543.4L1070 525.6L1080 524.5L1090 534.0L1100 529.4L1110 528.5L1120 530.9L1130 522.4L1140 520.0L1150 528.2L1160 521.7L1170 527.0L1180 540.6L1190 545.5L1200 540.0L1210 547.9L1220 560.3L1230 556.6L1240 551.0L1250 552.6L1260 547.7L1270 539.3L1280 546.3L1290 551.2L1300 559.6L1310 574.9L1320 583.2L1330 570.7L1340 575.3L1350 591.5L1360 598.7L1370 607.3L1380 625.4L1390 627.8L1400 612.5L1410 602.1L1420 594.9L1430 588.6L1440 594.6L1450 608.0L1460 603.7L1470 591.8L1480 582.2L1490 557.9L1500 535.3L1510 551.1L1520 570.6L1530 578.3L1540 589.2L1550 595.0L1560 578.7L1570 561.8L1580 557.1L1590 552.6L1600 556.7L1610 570.9L1620 572.4L1620 720Z"/>
+    <path id="r3" d="M-20 720L-20 622.6L-10 629.2L0 630.1L10 639.8L20 646.4L30 647.8L40 657.1L50 662.6L60 657.7L70 659.7L80 665.2L90 661.8L100 660.4L110 668.8L120 668.3L130 656.4L140 648.0L150 646.9L160 644.6L170 654.1L180 670.7L190 676.8L200 679.7L210 684.2L220 675.2L230 665.1L240 672.7L250 680.8L260 681.6L270 687.2L280 689.8L290 674.7L300 656.9L310 646.2L320 641.9L330 638.7L340 645.9L350 645.7L360 633.1L370 630.2L380 625.6L390 611.8L400 611.9L410 628.6L420 635.4L430 635.5L440 637.7L450 628.4L460 611.7L470 611.6L480 615.3L490 623.3L500 634.7L510 645.7L520 639.9L530 629.4L540 627.3L550 621.4L560 613.1L570 627.8L580 647.9L590 652.6L600 657.9L610 664.6L620 661.8L630 662.8L640 673.6L650 675.1L660 679.6L670 687.3L680 687.5L690 677.5L700 676.5L710 680.3L720 673.6L730 666.2L740 667.1L750 660.3L760 648.2L770 648.0L780 655.0L790 655.8L800 663.1L810 666.8L820 654.7L830 654.6L840 660.4L850 659.0L860 658.3L870 666.6L880 665.3L890 650.7L900 638.8L910 630.8L920 620.0L930 617.9L940 623.3L950 617.5L960 606.6L970 598.0L980 589.6L990 582.0L1000 598.7L1010 618.0L1020 629.2L1030 644.0L1040 656.2L1050 651.1L1060 643.1L1070 643.5L1080 646.3L1090 653.7L1100 670.3L1110 679.1L1120 672.0L1130 665.8L1140 659.6L1150 644.5L1160 637.1L1170 651.5L1180 656.6L1190 662.9L1200 672.1L1210 671.9L1220 662.9L1230 664.5L1240 670.5L1250 674.2L1260 684.3L1270 694.5L1280 688.5L1290 677.4L1300 675.6L1310 670.5L1320 660.5L1330 659.4L1340 665.1L1350 655.0L1360 645.6L1370 639.9L1380 626.2L1390 620.8L1400 629.8L1410 629.3L1420 625.8L1430 631.4L1440 632.3L1450 624.2L1460 625.1L1470 631.4L1480 626.0L1490 619.2L1500 621.9L1510 623.3L1520 619.5L1530 627.1L1540 634.0L1550 632.9L1560 636.3L1570 636.3L1580 620.3L1590 612.3L1600 627.6L1610 637.6L1620 647.6L1620 720Z"/>
+  </defs>
+  <g class="seat"><g class="sun"><circle class="glow" cx="800" cy="452" r="370" fill="url(#glow)"/><circle cx="800" cy="452" r="98" fill="#fff3cf"/></g></g>
+  <use href="#r1" fill="url(#far)"/><use class="dark" href="#r1" fill="#2c2b5a" stroke="#2c2b5a"/>
+  <use href="#r2" fill="url(#mid)"/><use class="dark" href="#r2" fill="#1f2049" stroke="#1f2049"/>
+  <use href="#r3" fill="url(#near)"/><use class="dark" href="#r3" fill="#141636" stroke="#141636"/>
+</svg>
+
+<main class="message">
+  <h1 class="name" id="name" hidden></h1>
+  <p class="line" id="line">1년 동안 고마웠던 사람 중 한 명이에요</p>
+  <p class="sub" id="sub"><span class="row">올해를 돌아봤을 때</span> <span class="row">고마웠던 사람으로 기억하고 있어요.</span></p>
+  <button class="more" id="more" type="button" aria-label="이어서 보기"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10.5l8 8 8-8"/></svg></button>
+</main>
+<div class="spot" aria-hidden="true"></div>
+
+</div>
+
+<canvas class="space" id="space" aria-hidden="true"></canvas>
+<section class="second" id="second" tabindex="-1">
+  <h2>새복많.</h2>
+  <p>앞으로도 친하게 지냅시다</p>
+  <p class="from">-김주훈</p>
+</section>
+<div class="flash" id="flash" aria-hidden="true"></div>
+
+</div>
+
+
+<script>
+// 회상 장면: 회색으로 바램 → 우주를 나아감 → 섬광 → 두 번째 화면
+(() => {
+  const FPS = 9;          // 회상 장면의 프레임 수
+  const FULL = 9000;      // 장면 진행 1.0에 해당하는 시간(ms)
+  const END = 1 + 1000 / FULL; // 섬광은 1초 더 천천히 걷힌다
+  const root = document.documentElement;
+  const $ = id => document.getElementById(id);
+  const scene = $('scene'), space = $('space'), second = $('second'), flash = $('flash');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const ctx = space.getContext('2d', { alpha: false });
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const ramp = (v, a, b) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  let W, H, U, vx, vy, back, haze, grains, stars;
+  let shown = 0, goal = 0, last = 0, lastTick = 0, looping = false;
+
+  function layer(w, h, draw) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    draw(c.getContext('2d'));
+    return c;
+  }
+
+  // 가장자리가 부드러운 타원 빛
+  function glow(c, x, y, rx, ry, a) {
+    c.save();
+    c.translate(x, y);
+    c.scale(rx, ry);
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+    [[0, 1], [.2, .72], [.45, .32], [.7, .1], [1, 0]].forEach(([o, k]) => g.addColorStop(o, `rgba(255,255,255,${a * k})`));
+    c.fillStyle = g;
+    c.fillRect(-1, -1, 2, 2);
+    c.restore();
+  }
+
+  // 위쪽은 또렷하고 아래로 번지는 빛의 띠
+  function band(c, x0, x1, y, depth, a) {
+    const w = Math.ceil(x1 - x0), h = Math.ceil(depth);
+    c.drawImage(layer(w, h, b => {
+      const v = b.createLinearGradient(0, 0, 0, h);
+      [[0, 0], [.07, .75], [.16, 1], [.45, .62], [.75, .2], [1, 0]].forEach(([o, k]) => v.addColorStop(o, `rgba(255,255,255,${a * k})`));
+      b.fillStyle = v;
+      b.fillRect(0, 0, w, h);
+      b.globalCompositeOperation = 'destination-in';
+      const m = b.createLinearGradient(0, 0, w, 0);
+      [[0, 0], [.3, .3], [.45, .95], [.62, .72], [1, .9]].forEach(([o, k]) => m.addColorStop(o, `rgba(0,0,0,${k})`));
+      b.fillStyle = m;
+      b.fillRect(0, 0, w, h);
+    }), x0, y);
+  }
+
+  function newStar(z) {
+    return { x: rnd(-1, 1), y: rnd(-1, 1), z: z || 1, b: Math.pow(Math.random(), 1.6) * .72 + .28 };
+  }
+
+  function prepare() {
+    const k = Math.min(1.5, devicePixelRatio || 1, 1200 / Math.max(innerWidth, innerHeight));
+    W = space.width = Math.round(innerWidth * k);
+    H = space.height = Math.round(innerHeight * k);
+    U = Math.min(H, W * 1.1);
+    vx = W * .62; vy = H * .5;
+
+    // 센서에 남은 바탕: 왼쪽이 밝고 오른쪽이 어둡고, 세로 줄이 있다
+    back = layer(W, H, c => {
+      const g = c.createLinearGradient(0, 0, W, 0);
+      [[0, '#5c5c5c'], [.035, '#414141'], [.09, '#303030'], [.45, '#252525'], [.7, '#161616'], [1, '#0a0a0a']].forEach(s => g.addColorStop(...s));
+      c.fillStyle = g;
+      c.fillRect(0, 0, W, H);
+      for (let x = 0; x < W; x++) {
+        c.fillStyle = Math.random() < .5 ? `rgba(255,255,255,${rnd(0, .022)})` : `rgba(0,0,0,${rnd(0, .07)})`;
+        c.fillRect(x, 0, 1, H);
+      }
+      const col = (x, w, a, end) => {
+        const v = c.createLinearGradient(0, 0, 0, H);
+        v.addColorStop(0, `rgba(255,255,255,${a * .55})`);
+        v.addColorStop(.5, `rgba(255,255,255,${a})`);
+        v.addColorStop(end, 'rgba(255,255,255,0)');
+        c.fillStyle = v;
+        c.fillRect(Math.round(x), 0, Math.max(1, Math.round(w)), H);
+      };
+      col(W * .655, U * .008, .07, .95);
+      col(W * .665, U * .03, .035, .8);
+      col(W * .768, U * .022, .085, .78);
+      col(W * .774, U * .008, .11, .78);
+      for (let i = 0; i < 150; i++) {
+        c.fillStyle = `rgba(255,255,255,${rnd(.08, .4)})`;
+        c.fillRect(rnd(0, W), rnd(0, H), 1, 1);
+      }
+    });
+
+    // 가로로 번진 빛
+    haze = layer(W, H, c => {
+      const y = vy;
+      glow(c, 0, y - U * .1, W * .34, U * .016, .34);
+      glow(c, 0, y - U * .09, W * .7, U * .075, .13);
+      glow(c, W * .2, y + U * .02, W * .5, U * .1, .07);
+      band(c, W * .42, W * 1.02, y - U * .02, U * .27, .44);
+      glow(c, W * .7, y + U * .05, W * .22, U * .13, .2);
+      glow(c, W * .665, y + U * .004, W * .11, U * .011, .85);
+      glow(c, W * .82, y + U * .022, W * .16, U * .009, .32);
+      glow(c, W * .98, y + U * .02, W * .14, U * .02, .22);
+    });
+
+    grains = [0, 1, 2].map(() => ctx.createPattern(layer(256, 256, c => {
+      const d = c.createImageData(256, 256);
+      for (let i = 0; i < d.data.length; i += 4) {
+        const v = Math.random() < .5 ? 255 : 0, r = Math.random();
+        d.data[i] = d.data[i + 1] = d.data[i + 2] = v;
+        d.data[i + 3] = r * r * (v ? 44 : 78);
+      }
+      c.putImageData(d, 0, 0);
+    }), 'repeat'));
+
+    stars = Array.from({ length: Math.round(clamp(W * H / 1900, 260, 460)) }, () => newStar(rnd(.08, 1)));
+  }
+
+  function drawSpace(p, moving) {
+    const push = ramp(p, .3, .8), light = ramp(p, .56, .82);
+    const jx = moving ? Math.round(rnd(-1, 1)) : 0, jy = moving ? Math.round(rnd(-1, 1)) : 0;
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(back, 0, 0);
+
+    // 빛의 띠는 나아갈수록 조금씩 다가온다
+    ctx.globalCompositeOperation = 'lighter';
+    const s = 1 + push * .55;
+    ctx.globalAlpha = clamp((moving ? rnd(.86, 1) : .95));
+    ctx.setTransform(s, 0, 0, s, vx * (1 - s) + jx, vy * (1 - s) + jy);
+    ctx.drawImage(haze, 0, 0);
+    ctx.setTransform(1, 0, 0, 1, jx, jy);
+
+    // 별은 빛이 있는 쪽에서 화면 밖으로 흘러 나온다
+    const fx = W * .42, fy = H * .36, v = .01 + push * .018;
+    ctx.strokeStyle = ctx.fillStyle = '#fff';
+    ctx.lineCap = 'round';
+    stars.forEach((st, i) => {
+      const z0 = st.z;
+      if (moving) st.z -= v * (.6 + st.b * .6);
+      const x = vx + st.x * fx / st.z, y = vy + st.y * fy / st.z;
+      if (st.z < .045 || x < -20 || x > W + 20 || y < -20 || y > H + 20) { stars[i] = newStar(rnd(.75, 1)); return; }
+      const near = 1 - st.z, size = (.6 + near * near * 1.7 * st.b) * Math.max(1, U / 620);
+      ctx.globalAlpha = clamp((.2 + near * 1.15) * st.b * (moving ? rnd(.75, 1.1) : 1));
+      const px = x - (vx + st.x * fx / z0), py = y - (vy + st.y * fy / z0), step = Math.hypot(px, py) || 1;
+      const tail = Math.min(step * .35, (2 + push * 7) * near * Math.max(1, U / 620)), tx = x - px / step * tail, ty = y - py / step * tail;
+      if (moving && tail > 1.2) {
+        ctx.lineWidth = size * 1.7;
+        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(x, y, size, 0, 7); ctx.fill();
+      }
+    });
+
+    // 필름에 튄 흔적
+    if (moving) for (let i = 0; i < 3; i++) {
+      const x = rnd(0, W), y = rnd(0, H), l = rnd(2, 6), a = rnd(-1.1, -.4);
+      ctx.globalAlpha = rnd(.25, .8);
+      ctx.lineWidth = rnd(.8, 1.6);
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke();
+    }
+
+    // 끝으로 갈수록 가운데 빛이 커져 섬광으로 이어진다
+    ctx.globalAlpha = 1;
+    if (light > 0) {
+      glow(ctx, vx, vy, W * (.15 + 1.5 * light), U * (.012 + .16 * light * light), light * .8);
+      glow(ctx, vx, vy, W * (.2 + 1.3 * light), H * (.05 + .95 * light * light), light * light * .7);
+    }
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    const ox = Math.floor(rnd(0, 256)), oy = Math.floor(rnd(0, 256));
+    ctx.translate(-ox, -oy);
+    ctx.globalAlpha = 1 - light * .75;
+    ctx.fillStyle = grains[Math.floor(rnd(0, 3))];
+    ctx.fillRect(0, 0, W + 256, H + 256);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  // 버튼을 누르면 두 번째 화면까지 저절로 이어진다
+  function play() {
+    goal = END;
+    wake();
+  }
+
+  // 흰색 원의 중심을 버튼에 맞춘다
+  function aim() {
+    if (shown > 0) return;
+    const b = $('more').getBoundingClientRect();
+    scene.style.setProperty('--x', b.left + b.width / 2 + 'px');
+    scene.style.setProperty('--y', b.top + b.height / 2 + 'px');
+  }
+
+  // 회색으로 바뀌는 동안은 부드럽게, 그 뒤로는 낮은 프레임으로 그린다
+  function paint(p, tick) {
+    const inSpace = p > .14 && p < .9;
+    root.classList.toggle('moved', p > .02);
+    if (p < .2 || tick) {
+      const away = still.matches ? 0 : ramp(p, .1, .4), fade = ramp(p, .2, .38);
+      scene.style.filter = p > 0 ? `grayscale(${ramp(p, 0, .15)}) brightness(${1 - .35 * ramp(p, .05, .3)})` : '';
+      scene.style.transform = away ? `scale(${1 + away * .4})` : '';
+      scene.style.opacity = 1 - fade;
+      scene.style.visibility = fade < 1 ? '' : 'hidden';
+      if (inSpace && tick) drawSpace(p, !still.matches);
+    }
+    space.style.visibility = inSpace ? 'visible' : 'hidden';
+    const white = clamp((p - .8) / .055), reveal = ramp(p, .91, END);
+    flash.style.opacity = p < .91 ? white * white : 1 - reveal;
+    second.style.visibility = p >= .88 ? 'visible' : 'hidden';
+    if (p >= .93 && !root.classList.contains('arrived')) { root.classList.add('arrived'); second.focus({ preventScroll: true }); }
+    if (p < .5) root.classList.remove('arrived');
+  }
+
+  function loop(now) {
+    const dt = clamp(now - last, 0, 100);
+    last = now;
+    const step = dt / FULL;
+    shown = Math.min(goal, shown + step);
+    const tick = now - lastTick >= 1000 / FPS || shown === goal;
+    if (tick) lastTick = now;
+    paint(shown, tick);
+    if (shown !== goal) requestAnimationFrame(loop);
+    else looping = false;
+  }
+
+  function wake() {
+    if (looping) return;
+    if (!stars) prepare();
+    looping = true;
+    last = performance.now();
+    requestAnimationFrame(loop);
+  }
+
+  let size = innerWidth + 'x' + innerHeight, timer;
+  addEventListener('resize', () => {
+    aim();
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const [w, h] = size.split('x').map(Number);
+      // 휴대폰 주소창이 접히는 정도의 높이 변화는 다시 그리지 않는다
+      if (stars && (w !== innerWidth || Math.abs(h - innerHeight) > 140)) { prepare(); size = innerWidth + 'x' + innerHeight; }
+      wake();
+    }, 150);
+  });
+  addEventListener('spot', aim);
+  addEventListener('replay', () => { shown = goal = 0; paint(0, true); });
+  $('more').addEventListener('click', e => {
+    e.stopPropagation();
+    play();
+  });
+})();
+</script>
+<script>
+(() => {
+  const root = document.documentElement;
+  const scene = document.getElementById('scene');
+  const nameEl = document.getElementById('name');
+  const lineEl = document.getElementById('line');
+  const subEl = document.getElementById('sub');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const ROWS = [['1년 동안', '고마웠던'], ['사람 중', '한 명이에요']];
+  const CHO = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'];
+  const JUNG = [...'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'];
+  const JONG = ['', ...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'];
+  const BELOW = 'ㅗㅛㅜㅠㅡ';
+  const EASE = 'cubic-bezier(.16, 1, .3, 1)';
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  let letters = [], done = false, run = 0;
+
+  // 주소의 # 뒤가 친구 이름이다. 예: index.html#지은
+  function readName() {
+    let raw = location.hash.slice(1);
+    try { raw = decodeURIComponent(raw); } catch { raw = ''; }
+    return [...raw.normalize('NFC').replace(/\s+/g, ' ').trim()].slice(0, 20).join('');
+  }
+
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function putWord(parent, word) {
+    const box = el('span', 'word');
+    const chars = [...word].map(c => box.appendChild(el('span', 'ch', c)));
+    parent.append(box);
+    return chars;
+  }
+
+  function build(name) {
+    const nameArt = el('span'), lineArt = el('span');
+    nameArt.setAttribute('aria-hidden', 'true');
+    lineArt.setAttribute('aria-hidden', 'true');
+
+    const nameChars = [];
+    name.split(' ').forEach((w, i) => { if (i) nameArt.append(' '); nameChars.push(...putWord(nameArt, w)); });
+    const words = [];
+    ROWS.forEach(row => {
+      const r = el('span', 'row');
+      row.forEach((w, i) => { if (i) r.append(' '); words.push(putWord(r, w)); });
+      lineArt.append(r);
+    });
+
+    const longest = Math.max(1, ...name.split(' ').map(w => [...w].reduce((n, c) => n + (c.charCodeAt(0) < 0x250 ? .55 : 1), 0)));
+    root.style.setProperty('--n', Math.max(2, longest));
+    root.style.setProperty('--cap', name.includes(' ') ? '12.5svh' : '27svh');
+    nameEl.hidden = !name;
+    nameEl.replaceChildren(el('span', 'sr', name), nameArt);
+    lineEl.replaceChildren(el('span', 'sr', ROWS.flat().join(' ')), lineArt);
+    letters = [...nameChars, ...words.flat()];
+    return { nameChars, words };
+  }
+
+  // 한 글자를 자음과 모음으로 나누고, 글자 안에서 놓일 자리를 정한다
+  function split(c) {
+    const code = c.charCodeAt(0) - 0xac00;
+    if (code < 0 || code > 11171) return [{ t: c, x: 0, y: 0, s: 1 }];
+    const v = JUNG[Math.floor(code / 28) % 21], f = JONG[code % 28], low = BELOW.includes(v);
+    const parts = low
+      ? [{ t: CHO[Math.floor(code / 588)], x: 0, y: f ? -.24 : -.16, s: .6 }, { t: v, x: 0, y: f ? 0 : .16, s: .7 }]
+      : [{ t: CHO[Math.floor(code / 588)], x: -.16, y: f ? -.14 : 0, s: .62 }, { t: v, x: .18, y: f ? -.12 : 0, s: .72 }];
+    if (f) parts.push({ t: f, x: 0, y: .24, s: .55 });
+    return parts;
+  }
+
+  // 하늘에 흩어진 자모가 모여 이름이 된다
+  function assemble(chars) {
+    const w = innerWidth, h = innerHeight;
+    let k = 0;
+    chars.forEach((ch, i) => {
+      const box = ch.getBoundingClientRect(), size = parseFloat(getComputedStyle(ch).fontSize);
+      const meet = 1500 + i * 190;
+      split(ch.textContent).forEach(p => {
+        const seat = (k * .618 + .14) % 1, depth = (k * .382 + .2) % 1;
+        const x = w * (.1 + seat * .8) - (box.left + box.width / 2);
+        const y = h * (.08 + depth * .5) - (box.top + box.height / 2);
+        const turn = (k % 2 ? 1 : -1) * (14 + depth * 26), start = 150 + k * 90, dur = meet + 620 - start;
+        const at = (dx, dy, r, s) => `translate(-50%, -50%) translate(${dx}px, ${dy}px) rotate(${r}deg) scale(${s})`;
+        const j = scene.appendChild(el('span', 'jamo', p.t));
+        j.setAttribute('aria-hidden', 'true');
+        Object.assign(j.style, {
+          left: box.left + box.width / 2 + 'px', top: box.top + box.height / 2 + 'px',
+          fontFamily: getComputedStyle(ch).fontFamily, fontSize: size + 'px', color: 'var(--gold)'
+        });
+        const hold = (meet - start) / dur;
+        j.animate([
+          { opacity: 0, transform: at(x, y + 26, turn, p.s * .8), offset: 0, easing: EASE },
+          { opacity: 1, transform: at(x, y, turn * .8, p.s), offset: hold * .4, easing: 'linear' },
+          { opacity: 1, transform: at(x * .97, y - 10, turn * .5, p.s), offset: hold, easing: 'cubic-bezier(.6, 0, .2, 1)' },
+          { opacity: 1, transform: at(p.x * size, p.y * size, 0, p.s), offset: .96 },
+          { opacity: 0, transform: at(p.x * size, p.y * size, 0, p.s), offset: 1 }
+        ], { duration: dur, delay: start, fill: 'both' }).finished.then(() => j.remove(), () => j.remove());
+        k++;
+      });
+      ch.animate([
+        { opacity: 0, transform: 'scale(1.18, .82)' },
+        { opacity: 1, transform: 'scale(1.14, .88)', offset: .12, easing: EASE },
+        { opacity: 1, transform: 'none' }
+      ], { duration: 720, delay: meet + 560, fill: 'both' });
+    });
+    return chars.length ? 1500 + (chars.length - 1) * 190 + 1280 : 300;
+  }
+
+  // 문구는 한 덩어리씩, 작은 문장은 마지막에 통째로 떠올라 그대로 멈춘다
+  function speak(chunks) {
+    chunks.forEach((chunk, i) => {
+      chunk.animate([
+        { opacity: 0, transform: 'translateY(.9em) scale(.9)' },
+        { opacity: 1, transform: 'none' }
+      ], { duration: 900, delay: i * 300 + (chunk === subEl ? 500 : 0), easing: EASE, fill: 'both' });
+    });
+    return (chunks.length - 1) * 300 + 1400;
+  }
+
+  function hop(x, y, reach) {
+    letters.forEach(ch => {
+      const b = ch.getBoundingClientRect();
+      const d = Math.hypot(b.left + b.width / 2 - x, b.top + b.height / 2 - y);
+      ch.animate([
+        { transform: 'none', easing: 'cubic-bezier(.2, .7, .3, 1)' },
+        { transform: `translateY(-${reach}em) rotate(${ch.textContent.charCodeAt(0) % 2 ? 6 : -6}deg)`, offset: .4, easing: 'cubic-bezier(.5, 0, .4, 1)' },
+        { transform: 'none' }
+      ], { duration: 560, delay: d * .9 });
+    });
+  }
+
+  async function start() {
+    const me = ++run;
+    done = false;
+    document.querySelectorAll('.jamo').forEach(j => j.remove());
+    root.classList.remove('play', 'ready');
+    dispatchEvent(new Event('replay'));
+    const name = readName();
+    if (still.matches || !Element.prototype.animate) { root.classList.remove('wait'); build(name); dispatchEvent(new Event('spot')); root.classList.add('ready'); return; }
+
+    root.classList.add('wait');
+    const { nameChars, words } = build(name);
+    const jamo = nameChars.flatMap(c => split(c.textContent).map(p => p.t)).join('');
+    await Promise.race([
+      Promise.allSettled([
+        document.fonts.load('40px "Nanum Brush Script"', name + jamo),
+        document.fonts.load('20px "Gowun Dodum"', ROWS.flat().join('') + subEl.textContent + '새복많. 앞으로도 친하게 지냅시다 -김주훈')
+      ]),
+      sleep(2500)
+    ]);
+    if (document.hidden) await new Promise(r => document.addEventListener('visibilitychange', r, { once: true }));
+    if (me !== run) return;
+
+    const chunks = [...words.map(word => word[0].parentNode), subEl];
+    [...nameChars, ...chunks].forEach(node => node.style.opacity = 0);
+    root.classList.replace('wait', 'play');
+    const wait = assemble(nameChars);
+    nameChars.forEach(ch => ch.style.opacity = '');
+    await sleep(wait);
+    if (me !== run) return;
+    const talk = speak(chunks);
+    chunks.forEach(chunk => chunk.style.opacity = '');
+    await sleep(talk + 900);
+    if (me !== run) return;
+    dispatchEvent(new Event('spot'));
+    done = true;
+    root.classList.add('ready');
+  }
+
+
+  addEventListener('click', e => { if (done && !still.matches && !root.classList.contains('moved')) hop(e.clientX, e.clientY, .4); });
+  addEventListener('hashchange', start);
+  start();
+})();
+</script>
+</body>
+</html>
